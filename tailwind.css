@@ -1,1 +1,23 @@
 @import "tailwindcss";
+@theme {
+    /* Backgrounds */
+    --color-background: #080809;
+    --color-sidebar: #0d0d0d;
+    --color-surface: #141414;
+    --color-surface-hover: #1b1b1b;
+    --color-surface-active: #222222;
+
+    /* Borders */
+    --color-border: #252525;
+    --color-border-hover: #353535;
+
+    /* Text */
+    --color-primary: #f5f5f5;
+    --color-secondary: #a1a1aa;
+    --color-muted: #666666;
+
+    /* Trading */
+    --color-profit: #22c55e;
+    --color-loss: #ef4444;
+    --color-accent: #ffffff;
+}
