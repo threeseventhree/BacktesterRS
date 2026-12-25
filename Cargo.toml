@@ -1,0 +1,27 @@
+[package]
+name = "backtester-rs"
+version = "0.1.0"
+authors = ["373 <flckonfn@gmail.com>"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = { version = "0.4.46", features = ["serde"] }
+csv = "1.4.0"
+dioxus = { version = "0.7.1", features = [] }
+dioxus-charts = "0.4.0"
+rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite_migration = "2.9.0"
+rust_decimal = "1.43.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.24"
+uuid = { version = "1.30.0", features = ["v4", "serde"] }
+
+[features]
+default = ["desktop"]
+web = ["dioxus/web"]
+desktop = ["dioxus/desktop"]
+mobile = ["dioxus/mobile"]
