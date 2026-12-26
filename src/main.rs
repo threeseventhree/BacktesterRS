@@ -1,5 +1,5 @@
 use dioxus::prelude::*;
-use dioxus_icons::lucide::{ Plus };
+use dioxus_icons::lucide::{ Plus, X, Import };
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 fn main() { dioxus::launch(App); }
@@ -39,6 +39,7 @@ fn Dashboard() -> Element {
 #[component]
 fn Sidebar() -> Element {
     let button_style = "mx-3 mt-2 flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-primary transition-all duration-200 hover:bg-surface-hover hover:border-border-hover active:scale-[0.98]";
+    let mut toggle_menu = use_signal(|| false);
     rsx! {
         div {
             class: "w-1/6 flex flex-col bg-sidebar",
@@ -51,6 +52,7 @@ fn Sidebar() -> Element {
             }
             button {
                 class: button_style,
+                onclick: move |_| { toggle_menu.toggle(); },
                 Plus { class: "h-4 w-4 text-secondary" }
                 span { "New Strategy" }
             }
@@ -58,6 +60,9 @@ fn Sidebar() -> Element {
                 class: "mx-4 my-4 border-t border-border"
             }
             StrategyList {}
+            if toggle_menu() {
+                StrategyOptionModal { toggle_menu }
+            }
         }
     }
 }
@@ -105,3 +110,91 @@ fn StrategyItem(name: String) -> Element {
         }
     }
 }
+
+#[component]
+fn StrategyOptionModal(toggle_menu: Signal<bool>) -> Element {
+    rsx! {
+        div {
+            class: "fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm",
+            div {
+                class: "w-full max-w-lg mx-4 flex flex-col gap-5 p-5 bg-surface rounded-xl border border-border shadow-2xl",
+                div {
+                    class: "flex items-start justify-between",
+                    div {
+                        class: "flex flex-col gap-1",
+                        h1 {
+                            class: "text-primary text-lg font-semibold",
+                            "Create New Strategy"
+                        }
+                        p {
+                            class: "text-sm text-secondary",
+                            "Choose how you'd like to get started."
+                        }
+                    }
+                    button {
+                        class: "p-2 rounded-lg text-muted hover:text-primary hover:bg-surface-hover transition-colors",
+                        onclick: move |_| toggle_menu.set(false),
+                        X { size: 18 }
+                    }
+                }
+                div {
+                    class: "grid grid-cols-2 gap-3",
+                    button {
+                        class: "group flex flex-col items-start gap-4 p-4 rounded-xl border border-border bg-background hover:bg-surface-hover hover:border-border-hover transition-all text-left",
+                        div {
+                            class: "p-3 rounded-lg bg-surface border border-border group-hover:border-border-hover transition-colors",
+                            Plus {
+                                class: "w-5 h-5 text-primary"
+                            }
+                        }
+                        div {
+                            class: "flex flex-col gap-1",
+                            span {
+                                class: "text-sm font-semibold text-primary",
+                                "Empty Strategy"
+                            }
+                            span {
+                                class: "text-xs text-secondary leading-relaxed",
+                                "Start from scratch and manually add your trades."
+                            }
+                        }
+                    }
+                    button {
+                        class: "group flex flex-col items-start gap-4 p-4 rounded-xl border border-border bg-background hover:bg-surface-hover hover:border-border-hover transition-all text-left",
+                        div {
+                            class: "p-3 rounded-lg bg-surface border border-border group-hover:border-border-hover transition-colors",
+                            Import { class: "w-5 h-5 text-primary" }
+                        }
+                        div {
+                            class: "flex flex-col gap-1",
+                            span {
+                                class: "text-sm font-semibold text-primary",
+                                "Import CSV"
+                            }
+                            span {
+                                class: "text-xs text-secondary leading-relaxed",
+                                "Import an existing trade history from a CSV file."
+                            }
+                        }
+                    }
+                }
+                div {
+                    class: "flex justify-end pt-2 border-t border-border",
+                    button {
+                        class: "px-4 py-2 rounded-lg text-sm font-medium text-secondary hover:text-primary hover:bg-surface-hover transition-colors",
+                        onclick: move |_| toggle_menu.set(false),
+                        "Cancel"
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn EmptyStrategyModel() -> Element {
+    rsx! {
+
+    }
+}
+
