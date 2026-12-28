@@ -5,6 +5,7 @@ use chrono::Local;
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 mod components;
+use crate::components::dashboard::Dashboard;
 use crate::models::strategy::Strategy;
 use crate::components::sidebar::Sidebar;
 
@@ -13,10 +14,8 @@ use crate::models::table::StrategyTable;
 
 mod services;
 
-use std::fs::File;
-use std::io::BufReader;
-
-use crate::services::csv_import::{CsvImportDraft, import_csv};
+use crate::services::analytics::analyze_strategy;
+use crate::services::csv_import::CsvImportDraft;
 
 fn main() { dioxus::launch(App); }
 
@@ -39,6 +38,9 @@ pub fn Main() -> Element {
             .find(|strategy| Some(strategy.id) == id)
             .cloned()
     };
+    let analytics = current_strategy
+        .as_ref()
+        .map(|strategy| analyze_strategy(&strategy.table));
 
     rsx! {
         div {
@@ -81,89 +83,9 @@ pub fn Main() -> Element {
             }
 
             Dashboard {
-                strategy: current_strategy
+                strategy: current_strategy,
+                analytics,
             }
         }
     }
 }
-
-#[component]
-pub fn Dashboard(strategy: Option<Strategy>) -> Element {
-    rsx! {
-        div {
-            class: "flex-1 min-h-screen bg-background p-8",
-            if let Some(strategy) = strategy {
-                div {
-                    class: "flex flex-col gap-2",
-                    h1 {
-                        class: "text-2xl font-semibold text-primary",
-                        "{strategy.name}"
-                    }
-
-                    p {
-                        class: "text-sm text-secondary",
-                        "{strategy.description}"
-                    }
-
-                    div {
-                        class: "grid grid-cols-3 gap-4 mt-6",
-                        MetricCard {
-                            label: "Trading Days",
-                            value: "{strategy.table.rows.len()}"
-                        }
-
-                        MetricCard {
-                            label: "Total Trades",
-                            value: "{strategy.table.rows.iter().map(|r| r.trades.len()).sum::<usize>()}"
-                        }
-
-                        MetricCard {
-                            label: "Date Range",
-                            value: format!(
-                                "{} - {}",
-                                strategy.table.start_date.format("%Y"),
-                                strategy.table.end_date.format("%Y")
-                            )
-                        }
-                    }
-                }
-            } else {
-                div {
-                    class: "w-full h-[80vh] flex flex-col items-center justify-center gap-2",
-                    h1 {
-                        class: "text-lg font-medium text-primary",
-                        "No Strategy Selected"
-                    }
-
-                    p {
-                        class: "text-sm text-muted",
-                        "Create or import a strategy to get started."
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn MetricCard(label: String, value: String) -> Element {
-    rsx! {
-        div {
-            class: "flex flex-col gap-2 rounded-xl border border-border bg-surface p-4",
-            span {
-                class: "text-xs font-medium text-secondary",
-                "{label}"
-            }
-
-            span {
-                class: "text-2xl font-semibold text-primary",
-                "{value}"
-            }
-        }
-    }
-}
-
-
-
-
-

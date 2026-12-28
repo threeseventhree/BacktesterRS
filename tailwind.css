@@ -21,3 +21,31 @@
     --color-loss: #ef4444;
     --color-accent: #ffffff;
 }
+@layer components {
+    /* Chart axis labels */
+    .analytics-chart .chart-axis-label {
+        fill: #a1a1aa !important;
+        color: #a1a1aa !important;
+        font-size: 11px;
+    }
+    
+    /* Grid lines */
+    .analytics-chart .chart-grid-line {
+        stroke: #292929 !important;
+        opacity: 0.7;
+    }
+    
+    /* Equity curve */
+    .equity-chart .equity-line {
+        stroke: var(--color-profit) !important;
+        stroke-width: 2px !important;
+        fill: none !important;
+    }
+    
+    /* Drawdown curve */
+    .drawdown-chart .drawdown-line {
+        stroke: var(--color-loss) !important;
+        stroke-width: 2px !important;
+        fill: none !important;
+    }
+}

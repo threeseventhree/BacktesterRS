@@ -5,3 +5,7 @@ pub mod strategy_list;
 pub mod strategy_item;
 
 pub mod csv_preview;
+
+pub mod charts;
+
+pub mod dashboard;
