@@ -3,8 +3,7 @@ use std::collections::BTreeMap;
 use chrono::{Datelike, NaiveDate};
 
 use crate::models::{
-    table::StrategyTable,
-    trade::Outcome,
+    instrument_settings::InstrumentSettings, table::StrategyTable, trade::Outcome,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -31,6 +30,25 @@ pub struct StrategyStats {
 
     pub max_drawdown: f64,
     pub max_drawdown_percent: Option<f64>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MonetaryStats {
+    pub currency: String,
+
+    pub total_profit: f64,
+    pub total_loss: f64,
+    pub net_profit: f64,
+
+    pub expectancy: f64,
+
+    pub average_win: f64,
+    pub average_loss: f64,
+
+    pub largest_win: f64,
+    pub largest_loss: f64,
+
+    pub max_drawdown: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -62,12 +80,15 @@ pub struct MonthlyPerformance {
 #[derive(Debug, Clone, PartialEq)]
 pub struct AnalyticsResult {
     pub stats: StrategyStats,
+    pub monetary_stats: MonetaryStats,
+
     pub equity_curve: Vec<EquityPoint>,
     pub drawdown_curve: Vec<DrawdownPoint>,
+
     pub monthly_performance: Vec<MonthlyPerformance>,
 }
 
-pub fn analyze_strategy(table: &StrategyTable) -> AnalyticsResult {
+pub fn analyze_strategy(table: &StrategyTable,instrument: &InstrumentSettings) -> AnalyticsResult {
     let mut total_trades = 0;
     let mut winning_trades = 0;
     let mut losing_trades = 0;
@@ -226,9 +247,29 @@ pub fn analyze_strategy(table: &StrategyTable) -> AnalyticsResult {
     };
 
     let monthly_performance = calculate_monthly_performance(table);
+    let multiplier = instrument.value_per_point();
+
+    let monetary_stats = MonetaryStats {
+        currency: instrument.currency.clone(),
+
+        total_profit: stats.total_profit * multiplier,
+        total_loss: stats.total_loss * multiplier,
+        net_profit: stats.net_profit * multiplier,
+
+        expectancy: stats.expectancy * multiplier,
+
+        average_win: stats.average_win * multiplier,
+        average_loss: stats.average_loss * multiplier,
+
+        largest_win: stats.largest_win * multiplier,
+        largest_loss: stats.largest_loss * multiplier,
+
+        max_drawdown: stats.max_drawdown * multiplier,
+    };
 
     AnalyticsResult {
         stats,
+        monetary_stats,
         equity_curve,
         drawdown_curve,
         monthly_performance,

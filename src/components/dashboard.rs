@@ -82,7 +82,10 @@ pub fn Dashboard(strategy: Option<Strategy>, analytics: Option<AnalyticsResult>)
                     }
 
                     EquityCurve {
-                        points: analytics.equity_curve.clone()
+                        points: analytics.equity_curve.clone(),
+                        currency: strategy.instrument.currency.clone(),
+                        point_value: strategy.instrument.point_value,
+                        quantity: strategy.instrument.quantity,
                     }
                 }
 
@@ -104,7 +107,10 @@ pub fn Dashboard(strategy: Option<Strategy>, analytics: Option<AnalyticsResult>)
                     }
 
                     DrawdownCurve {
-                        points: analytics.drawdown_curve.clone()
+                        points: analytics.drawdown_curve.clone(),
+                        currency: strategy.instrument.currency.clone(),
+                        point_value: strategy.instrument.point_value,
+                        quantity: strategy.instrument.quantity,
                     }
                 }
 

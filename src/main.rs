@@ -10,6 +10,7 @@ use crate::models::strategy::Strategy;
 use crate::components::sidebar::Sidebar;
 
 mod models;
+use crate::models::strategy_draft::StrategyDraft;
 use crate::models::table::StrategyTable;
 
 mod services;
@@ -40,7 +41,7 @@ pub fn Main() -> Element {
     };
     let analytics = current_strategy
         .as_ref()
-        .map(|strategy| analyze_strategy(&strategy.table));
+        .map(|strategy| analyze_strategy(&strategy.table, &strategy.instrument));
 
     rsx! {
         div {
@@ -73,13 +74,30 @@ pub fn Main() -> Element {
                             end_date: last.date,
                             rows: draft.rows,
                         },
+                    
+                        instrument: draft.instrument,
                     };
 
                     let id = strategy.id;
 
                     strategies.write().push(strategy);
                     selected_id.set(Some(id));
-                }
+                },
+                on_create: move |draft: StrategyDraft| {
+                    let strategy = Strategy {
+                        id: Uuid::new_v4(),
+                        name: draft.name,
+                        description: draft.description,
+                        created_at: Local::now().date_naive(),
+                        table: draft.table,
+                        instrument: draft.instrument,
+                    };
+                
+                    let id = strategy.id;
+                
+                    strategies.write().push(strategy);
+                    selected_id.set(Some(id));
+                },
             }
 
             Dashboard {

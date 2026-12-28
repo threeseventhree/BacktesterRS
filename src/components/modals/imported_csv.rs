@@ -2,6 +2,8 @@ use dioxus::prelude::*;
 use dioxus_icons::lucide::{Import, X};
 use rfd::FileDialog;
 
+use crate::components::instrument_settings_form::InstrumentSettingsForm;
+use crate::models::instrument_settings::InstrumentSettings;
 use crate::models::table::Row;
 use crate::services::csv_import::{import_csv, CsvImportDraft};
 use crate::components::csv_preview::CsvPreview;
@@ -13,6 +15,7 @@ pub fn ImportedCSVModal(csv_modal: Signal<bool>, on_import: EventHandler<CsvImpo
     let mut preview_rows = use_signal(|| None::<Vec<Row>>);
     let mut error = use_signal(|| None::<String>);
     let mut selected_file = use_signal(|| None::<String>);
+    let instrument = use_signal(InstrumentSettings::default);
 
     let input_style = "w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-primary placeholder:text-muted outline-none transition-colors focus:border-border-hover";
     let label_style = "text-xs font-medium text-secondary";
@@ -23,12 +26,23 @@ pub fn ImportedCSVModal(csv_modal: Signal<bool>, on_import: EventHandler<CsvImpo
             CsvPreview {
                 rows,
                 on_confirm: move |confirmed_rows: Vec<Row>| {
+                    if !instrument.read().is_valid() {
+                        error.set(Some("Invalid instrument settings.".to_string()));
+                        return;
+                    }
+                
+                    if name.read().trim().is_empty() {
+                        error.set(Some("Please enter a strategy name.".to_string()));
+                        return;
+                    }
+                
                     on_import.call(CsvImportDraft {
                         name: name(),
                         description: description(),
                         rows: confirmed_rows,
+                        instrument: instrument(),
                     });
-
+                
                     csv_modal.set(false);
                 },
 
@@ -95,6 +109,18 @@ pub fn ImportedCSVModal(csv_modal: Signal<bool>, on_import: EventHandler<CsvImpo
                             placeholder: "Describe your trading strategy...",
                             value: "{description}",
                             oninput: move |evt| description.set(evt.value())
+                        }
+                    }
+                    div {
+                        class: "flex flex-col gap-3 border-t border-border pt-4",
+                                        
+                        h2 {
+                            class: "text-sm font-semibold text-primary",
+                            "Instrument Settings"
+                        }
+                    
+                        InstrumentSettingsForm {
+                            settings: instrument
                         }
                     }
 

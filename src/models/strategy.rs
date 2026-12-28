@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::models::table::StrategyTable;
+use crate::models::{instrument_settings::InstrumentSettings, table::StrategyTable};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Strategy {
@@ -11,4 +11,6 @@ pub struct Strategy {
     pub description: String,
     pub created_at: NaiveDate,
     pub table: StrategyTable,
+    pub instrument: InstrumentSettings,
 }
+

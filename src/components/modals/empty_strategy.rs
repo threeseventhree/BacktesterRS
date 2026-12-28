@@ -1,12 +1,15 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::X;
 
+use crate::{components::instrument_settings_form::InstrumentSettingsForm, models::{instrument_settings::InstrumentSettings, strategy_draft::StrategyDraft}};
+
 #[component]
-pub fn EmptyStrategyModal(empty_modal: Signal<bool>) -> Element {
+pub fn EmptyStrategyModal(empty_modal: Signal<bool>, on_create: EventHandler<StrategyDraft>) -> Element {
     let mut name = use_signal(String::new);
     let mut description = use_signal(String::new);
     let mut start_year = use_signal(|| "2025".to_string());
     let mut end_year = use_signal(|| "2026".to_string());
+    let instrument = use_signal(InstrumentSettings::default);
 
     let input_style = "w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-primary placeholder:text-muted outline-none transition-colors focus:border-border-hover";
     let label_style = "text-xs font-medium text-secondary";
@@ -122,6 +125,19 @@ pub fn EmptyStrategyModal(empty_modal: Signal<bool>) -> Element {
                         }
                     }
                 }
+                
+                div {
+                    class: "flex flex-col gap-3 border-t border-border pt-4",
+
+                    h2 {
+                        class: "text-sm font-semibold text-primary",
+                        "Instrument Settings"
+                    }
+                
+                    InstrumentSettingsForm {
+                        settings: instrument
+                    }
+                }
 
                 div {
                     class: "flex justify-end gap-2 border-t border-border pt-4",
@@ -132,7 +148,26 @@ pub fn EmptyStrategyModal(empty_modal: Signal<bool>) -> Element {
                     }
 
                     button {
-                        class: "rounded-lg border border-border bg-surface-hover px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-active",
+                        disabled: name.read().trim().is_empty()
+                            || !instrument.read().is_valid(),
+
+                        class: "rounded-lg border border-border bg-surface-hover px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-active disabled:opacity-40",
+
+                        onclick: move |_| {
+                            let start = start_year.read().parse::<i32>();
+                            let end = end_year.read().parse::<i32>();
+                        
+                            let (Ok(start), Ok(end)) = (start, end) else {
+                                return;
+                            };
+                        
+                            if start > end || start < 1900 || end > 2200 {
+                                return;
+                            }
+                        
+                            empty_modal.set(false);
+                        },
+                    
                         "Create Strategy"
                     }
                 }

@@ -5,7 +5,7 @@ use csv::{ReaderBuilder, StringRecord};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::models::{table::Row, trade::{Outcome, Trade}};
+use crate::models::{instrument_settings::InstrumentSettings, table::Row, trade::{Outcome, Trade}};
 
 #[derive(Debug, Error)]
 pub enum CsvImportError {
@@ -191,4 +191,5 @@ pub struct CsvImportDraft {
     pub name: String,
     pub description: String,
     pub rows: Vec<Row>,
+    pub instrument: InstrumentSettings,
 }
