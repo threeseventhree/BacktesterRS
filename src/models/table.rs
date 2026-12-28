@@ -13,7 +13,7 @@ pub struct Row {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct StrategyTable {
     pub start_date: NaiveDate,
     pub end_date: NaiveDate,

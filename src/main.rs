@@ -1,12 +1,15 @@
 use dioxus::prelude::*;
+use uuid::Uuid;
+use chrono::Local;
+
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 mod components;
-use crate::components::csv_preview::CsvPreview;
+use crate::models::strategy::Strategy;
 use crate::components::sidebar::Sidebar;
 
 mod models;
-use crate::models::table::Row;
+use crate::models::table::StrategyTable;
 
 mod services;
 
@@ -14,29 +17,6 @@ use std::fs::File;
 use std::io::BufReader;
 
 use crate::services::csv_import::{CsvImportDraft, import_csv};
-
-fn test_import() {
-    let file = File::open("data.csv").unwrap();
-    let reader = BufReader::new(file);
-
-    match import_csv(reader) {
-        Ok(rows) => {
-            println!("Imported {} days", rows.len());
-
-            for row in rows {
-                println!(
-                    "{}: {} trades",
-                    row.date,
-                    row.trades.len()
-                );
-            }
-        }
-
-        Err(error) => {
-            println!("Import failed: {}", error);
-        }
-    }
-}
 
 fn main() { dioxus::launch(App); }
 
@@ -49,39 +29,139 @@ pub fn App() -> Element {
 }
 
 #[component]
-fn Main() -> Element {
+pub fn Main() -> Element {
+    let mut strategies = use_signal(Vec::<Strategy>::new);
+    let mut selected_id = use_signal(|| None::<Uuid>);
+    let current_strategy = {
+        let id = selected_id();
+        strategies.read()
+            .iter()
+            .find(|strategy| Some(strategy.id) == id)
+            .cloned()
+    };
+
     rsx! {
         div {
             class: "w-full min-h-screen flex flex-row bg-background",
             Sidebar {
+                strategies: strategies(),
+                selected_id: selected_id(),
+
+                on_select: move |id| {
+                    selected_id.set(Some(id));
+                },
+
                 on_import: move |draft: CsvImportDraft| {
-                    println!("Imported strategy: {}", draft.name);
-                    println!("Description: {}", draft.description);
-                    println!("Trading days: {}", draft.rows.len());
+                    let Some(first) = draft.rows.first() else {
+                        return;
+                    };
 
-                    let total_trades: usize = draft.rows
-                        .iter()
-                        .map(|row| row.trades.len())
-                        .sum();
+                    let Some(last) = draft.rows.last() else {
+                        return;
+                    };
 
-                    println!("Total trades: {}", total_trades);
+                    let strategy = Strategy {
+                        id: Uuid::new_v4(),
+                        name: draft.name,
+                        description: draft.description,
+                        created_at: Local::now().date_naive(),
+
+                        table: StrategyTable {
+                            start_date: first.date,
+                            end_date: last.date,
+                            rows: draft.rows,
+                        },
+                    };
+
+                    let id = strategy.id;
+
+                    strategies.write().push(strategy);
+                    selected_id.set(Some(id));
                 }
             }
 
-            Dashboard {}
+            Dashboard {
+                strategy: current_strategy
+            }
         }
     }
 }
 
 #[component]
-fn Dashboard() -> Element {
+pub fn Dashboard(strategy: Option<Strategy>) -> Element {
     rsx! {
         div {
-            class: "w-full h-full flex justify-center items-center",
+            class: "flex-1 min-h-screen bg-background p-8",
+            if let Some(strategy) = strategy {
+                div {
+                    class: "flex flex-col gap-2",
+                    h1 {
+                        class: "text-2xl font-semibold text-primary",
+                        "{strategy.name}"
+                    }
+
+                    p {
+                        class: "text-sm text-secondary",
+                        "{strategy.description}"
+                    }
+
+                    div {
+                        class: "grid grid-cols-3 gap-4 mt-6",
+                        MetricCard {
+                            label: "Trading Days",
+                            value: "{strategy.table.rows.len()}"
+                        }
+
+                        MetricCard {
+                            label: "Total Trades",
+                            value: "{strategy.table.rows.iter().map(|r| r.trades.len()).sum::<usize>()}"
+                        }
+
+                        MetricCard {
+                            label: "Date Range",
+                            value: format!(
+                                "{} - {}",
+                                strategy.table.start_date.format("%Y"),
+                                strategy.table.end_date.format("%Y")
+                            )
+                        }
+                    }
+                }
+            } else {
+                div {
+                    class: "w-full h-[80vh] flex flex-col items-center justify-center gap-2",
+                    h1 {
+                        class: "text-lg font-medium text-primary",
+                        "No Strategy Selected"
+                    }
+
+                    p {
+                        class: "text-sm text-muted",
+                        "Create or import a strategy to get started."
+                    }
+                }
+            }
         }
     }
 }
 
+#[component]
+fn MetricCard(label: String, value: String) -> Element {
+    rsx! {
+        div {
+            class: "flex flex-col gap-2 rounded-xl border border-border bg-surface p-4",
+            span {
+                class: "text-xs font-medium text-secondary",
+                "{label}"
+            }
+
+            span {
+                class: "text-2xl font-semibold text-primary",
+                "{value}"
+            }
+        }
+    }
+}
 
 
 

@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::models::table::StrategyTable;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Strategy {
     pub id: Uuid,
     pub name: String,

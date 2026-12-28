@@ -1,15 +1,24 @@
 use dioxus::prelude::*;
+use uuid::Uuid;
 use dioxus_icons::lucide::Plus;
 
-use crate::{components::{modals::strategy_option::StrategyOptionModal, strategy_list::StrategyList}, services::csv_import::CsvImportDraft};
+use crate::models::strategy::Strategy;
+use crate::services::csv_import::CsvImportDraft;
+use crate::components::{
+    modals::strategy_option::StrategyOptionModal,
+    strategy_list::StrategyList,
+};
 
 #[component]
-pub fn Sidebar(on_import: EventHandler<CsvImportDraft>) -> Element {
+pub fn Sidebar(strategies: Vec<Strategy>, selected_id: Option<Uuid>, on_select: EventHandler<Uuid>, on_import: EventHandler<CsvImportDraft>) -> Element {
     let button_style = "mx-3 mt-2 flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-primary transition-all duration-200 hover:bg-surface-hover hover:border-border-hover active:scale-[0.98]";
+
     let mut toggle_menu = use_signal(|| false);
+
     rsx! {
         div {
-            class: "w-1/6 flex flex-col bg-sidebar",
+            class: "w-1/6 min-h-screen flex flex-col bg-sidebar",
+
             div {
                 class: "p-4",
                 h1 {
@@ -20,10 +29,9 @@ pub fn Sidebar(on_import: EventHandler<CsvImportDraft>) -> Element {
 
             button {
                 class: button_style,
-                onclick: move |_| { toggle_menu.toggle(); },
+                onclick: move |_| toggle_menu.toggle(),
 
                 Plus { class: "h-4 w-4 text-secondary" }
-
                 span { "New Strategy" }
             }
 
@@ -31,10 +39,20 @@ pub fn Sidebar(on_import: EventHandler<CsvImportDraft>) -> Element {
                 class: "mx-4 my-4 border-t border-border"
             }
 
-            StrategyList {}
+            StrategyList {
+                strategies,
+                selected_id,
+                on_select
+            }
 
             if toggle_menu() {
-                StrategyOptionModal { toggle_menu, on_import }
+                StrategyOptionModal {
+                    toggle_menu,
+                    on_import: move |draft| {
+                        on_import.call(draft);
+                        toggle_menu.set(false);
+                    }
+                }
             }
         }
     }
