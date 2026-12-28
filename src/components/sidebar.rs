@@ -53,7 +53,10 @@ pub fn Sidebar(strategies: Vec<Strategy>, selected_id: Option<Uuid>, on_select: 
                         on_import.call(draft);
                         toggle_menu.set(false);
                     },
-                    on_create
+                    on_create: move |draft| {
+                        on_create.call(draft);
+                        toggle_menu.set(false);
+                    }
                 }
             }
         }

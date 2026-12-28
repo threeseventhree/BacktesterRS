@@ -94,7 +94,6 @@ pub fn Main() -> Element {
                     };
                 
                     let id = strategy.id;
-                
                     strategies.write().push(strategy);
                     selected_id.set(Some(id));
                 },
@@ -103,6 +102,19 @@ pub fn Main() -> Element {
             Dashboard {
                 strategy: current_strategy,
                 analytics,
+                        
+                on_table_change: move |updated_table: StrategyTable| {
+                    let Some(id) = selected_id() else {
+                        return;
+                    };
+                
+                    if let Some(strategy) = strategies.write()
+                        .iter_mut()
+                        .find(|strategy| strategy.id == id)
+                    {
+                        strategy.table = updated_table;
+                    }
+                },
             }
         }
     }
