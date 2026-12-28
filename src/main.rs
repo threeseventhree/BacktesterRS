@@ -4,7 +4,39 @@ const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 mod components;
 use crate::components::sidebar::Sidebar;
 
-fn main() { dioxus::launch(App); }
+mod models;
+
+mod services;
+
+use std::fs::File;
+use std::io::BufReader;
+
+use crate::services::csv_import::import_csv;
+
+fn test_import() {
+    let file = File::open("data.csv").unwrap();
+    let reader = BufReader::new(file);
+
+    match import_csv(reader) {
+        Ok(rows) => {
+            println!("Imported {} days", rows.len());
+
+            for row in rows {
+                println!(
+                    "{}: {} trades",
+                    row.date,
+                    row.trades.len()
+                );
+            }
+        }
+
+        Err(error) => {
+            println!("Import failed: {}", error);
+        }
+    }
+}
+
+fn main() { test_import(); dioxus::launch(App); }
 
 #[component]
 pub fn App() -> Element {
