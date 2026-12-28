@@ -5,7 +5,7 @@ use csv::{ReaderBuilder, StringRecord};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::models::{table::{Outcome, Trade}, trade::Row};
+use crate::models::{table::Row, trade::{Outcome, Trade}};
 
 #[derive(Debug, Error)]
 pub enum CsvImportError {
@@ -73,14 +73,14 @@ pub fn import_csv<R: Read>(reader: R) -> Result<Vec<Row>, CsvImportError> {
             row: row_number,
             message,
         })?;
-        
+
         let rewards = parse_numbers(
             get_field(&record, reward_col, row_number)?
         ).map_err(|message| CsvImportError::InvalidRecord {
             row: row_number,
             message,
         })?;
-        
+
         let risks = parse_numbers(
             get_field(&record, risk_col, row_number)?
         ).map_err(|message| CsvImportError::InvalidRecord {
@@ -184,4 +184,11 @@ fn parse_numbers(value: &str) -> Result<Vec<f64>, String> {
                 .map_err(|_| format!("Invalid number: {}", value))
         })
         .collect()
+}
+
+#[derive(Debug, Clone)]
+pub struct CsvImportDraft {
+    pub name: String,
+    pub description: String,
+    pub rows: Vec<Row>,
 }

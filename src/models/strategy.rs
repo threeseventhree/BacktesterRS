@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::models::trade::StrategyTable;
+use crate::models::table::StrategyTable;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Strategy {

@@ -2,16 +2,18 @@ use dioxus::prelude::*;
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
 
 mod components;
+use crate::components::csv_preview::CsvPreview;
 use crate::components::sidebar::Sidebar;
 
 mod models;
+use crate::models::table::Row;
 
 mod services;
 
 use std::fs::File;
 use std::io::BufReader;
 
-use crate::services::csv_import::import_csv;
+use crate::services::csv_import::{CsvImportDraft, import_csv};
 
 fn test_import() {
     let file = File::open("data.csv").unwrap();
@@ -36,7 +38,7 @@ fn test_import() {
     }
 }
 
-fn main() { test_import(); dioxus::launch(App); }
+fn main() { dioxus::launch(App); }
 
 #[component]
 pub fn App() -> Element {
@@ -51,8 +53,22 @@ fn Main() -> Element {
     rsx! {
         div {
             class: "w-full min-h-screen flex flex-row bg-background",
-            Sidebar {  }
-            Dashboard {  }
+            Sidebar {
+                on_import: move |draft: CsvImportDraft| {
+                    println!("Imported strategy: {}", draft.name);
+                    println!("Description: {}", draft.description);
+                    println!("Trading days: {}", draft.rows.len());
+
+                    let total_trades: usize = draft.rows
+                        .iter()
+                        .map(|row| row.trades.len())
+                        .sum();
+
+                    println!("Total trades: {}", total_trades);
+                }
+            }
+
+            Dashboard {}
         }
     }
 }

@@ -1,10 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::Plus;
 
-use crate::components::{modals::strategy_option::StrategyOptionModal, strategy_list::StrategyList};
+use crate::{components::{modals::strategy_option::StrategyOptionModal, strategy_list::StrategyList}, services::csv_import::CsvImportDraft};
 
 #[component]
-pub fn Sidebar() -> Element {
+pub fn Sidebar(on_import: EventHandler<CsvImportDraft>) -> Element {
     let button_style = "mx-3 mt-2 flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2.5 text-sm font-medium text-primary transition-all duration-200 hover:bg-surface-hover hover:border-border-hover active:scale-[0.98]";
     let mut toggle_menu = use_signal(|| false);
     rsx! {
@@ -34,7 +34,7 @@ pub fn Sidebar() -> Element {
             StrategyList {}
 
             if toggle_menu() {
-                StrategyOptionModal { toggle_menu }
+                StrategyOptionModal { toggle_menu, on_import }
             }
         }
     }

@@ -3,3 +3,5 @@ pub mod modals;
 pub mod sidebar;
 pub mod strategy_list;
 pub mod strategy_item;
+
+pub mod csv_preview;

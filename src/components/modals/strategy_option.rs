@@ -1,10 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{ Plus, X, Import };
 
-use crate::components::modals::{empty_strategy::EmptyStrategyModal, imported_csv::ImportedCSVModal};
+use crate::{components::modals::{empty_strategy::EmptyStrategyModal, imported_csv::ImportedCSVModal}, services::csv_import::CsvImportDraft};
 
 #[component]
-pub fn StrategyOptionModal(toggle_menu: Signal<bool>) -> Element {
+pub fn StrategyOptionModal(toggle_menu: Signal<bool>, on_import: EventHandler<CsvImportDraft>) -> Element {
     let mut empty_modal = use_signal(|| false);
     let mut csv_modal = use_signal(|| false);
     rsx! {
@@ -100,7 +100,10 @@ pub fn StrategyOptionModal(toggle_menu: Signal<bool>) -> Element {
         }
 
         if csv_modal() {
-            ImportedCSVModal { csv_modal }
+            ImportedCSVModal {
+                csv_modal, 
+                on_import 
+            }
         }
     }
 }
