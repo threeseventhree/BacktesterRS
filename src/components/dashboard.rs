@@ -11,13 +11,10 @@ use crate::components::charts::{
 
 use crate::components::strategy_data::StrategyData;
 
+use crate::components::prop_firm::prop_firm_tab::PropFirmTab;
 #[component]
-pub fn Dashboard(
-    strategy: Option<Strategy>,
-    analytics: Option<AnalyticsResult>,
-    on_table_change: EventHandler<StrategyTable>,
-) -> Element {
-    let mut show_data = use_signal(|| false);
+pub fn Dashboard(strategy: Option<Strategy>, analytics: Option<AnalyticsResult>, on_table_change: EventHandler<StrategyTable>) -> Element {
+    let mut active_tab = use_signal(|| 0u8);
 
     let tab_style = "px-4 py-2 text-sm font-medium rounded-lg transition-colors";
 
@@ -43,30 +40,44 @@ pub fn Dashboard(
                     class: "flex items-center gap-2 border-b border-border pb-3 mb-6",
 
                     button {
-                        class: if !show_data() {
+                        class: if active_tab() == 0 {
                             "{tab_style} bg-surface text-primary"
                         } else {
                             "{tab_style} text-secondary hover:text-primary hover:bg-surface"
                         },
-                        onclick: move |_| show_data.set(false),
+                        onclick: move |_| active_tab.set(0),
                         "Dashboard"
                     }
-
+                
                     button {
-                        class: if show_data() {
+                        class: if active_tab() == 1 {
                             "{tab_style} bg-surface text-primary"
                         } else {
                             "{tab_style} text-secondary hover:text-primary hover:bg-surface"
                         },
-                        onclick: move |_| show_data.set(true),
+                        onclick: move |_| active_tab.set(1),
                         "Data"
+                    }
+                
+                    button {
+                        class: if active_tab() == 2 {
+                            "{tab_style} bg-surface text-primary"
+                        } else {
+                            "{tab_style} text-secondary hover:text-primary hover:bg-surface"
+                        },
+                        onclick: move |_| active_tab.set(2),
+                        "Prop Firm"
                     }
                 }
 
-                if show_data() {
+                if active_tab() == 1 {
                     StrategyData {
                         table: strategy.table.clone(),
                         on_table_change,
+                    }
+                } else if active_tab() == 2 {
+                    PropFirmTab {
+                        strategy: strategy.clone(),
                     }
                 } else {
                     div {

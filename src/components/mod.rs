@@ -13,3 +13,5 @@ pub mod dashboard;
 pub mod instrument_settings_form;
 
 pub mod strategy_data;
+
+pub mod prop_firm;
