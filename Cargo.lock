@@ -267,6 +267,7 @@ dependencies = [
  "dioxus",
  "dioxus-charts",
  "dioxus-icons",
+ "rand 0.8.8",
  "rfd 0.18.0",
  "rusqlite",
  "rusqlite_migration",
