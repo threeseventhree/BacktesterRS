@@ -1,51 +1,136 @@
-# Development
+# BacktesterRS
 
-Your new bare-bones project includes minimal organization with a single `main.rs` file and a few assets.
+A desktop trading strategy analysis and backtesting application built with Rust and Dioxus.
 
-```
-project/
-├─ assets/ # Any assets that are used by the app should be placed here
-├─ src/
-│  ├─ main.rs # main.rs is the entry point to your application and currently contains all components for the app
-├─ Cargo.toml # The Cargo.toml file defines the dependencies and feature flags for your project
-```
+BacktesterRS allows you to organize trading strategies, analyze historical trade performance, and simulate prop firm challenges using Monte Carlo simulations.
 
-### Automatic Tailwind (Dioxus 0.7+)
+## Screenshots
 
-As of Dioxus 0.7, there no longer is a need to manually install tailwind. Simply `dx serve` and you're good to go!
+### Strategy Overview
 
-Automatic tailwind is supported by checking for a file called `tailwind.css` in your app's manifest directory (next to Cargo.toml). To customize the file, use the dioxus.toml:
+![Strategy Overview](assets/strategy.png)
 
-```toml
-[application]
-tailwind_input = "my.css"
-tailwind_output = "assets/out.css" # also customize the location of the out file!
-```
+### Trade Data
 
-### Tailwind Manual Install
+![Trade Data](assets/data.png)
 
-To use tailwind plugins or manually customize tailwind, you can can install the Tailwind CLI and use it directly.
+### Prop Firm Simulator
 
-### Tailwind
-1. Install npm: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm
-2. Install the Tailwind CSS CLI: https://tailwindcss.com/docs/installation/tailwind-cli
-3. Run the following command in the root of the project to start the Tailwind CSS compiler:
+![Prop Firm Simulator](assets/prop-firm.png)
+
+## Features
+
+### Strategy Management
+- Create and manage multiple trading strategies.
+- Import historical trade data from CSV files.
+- Configure instrument settings, including symbol, point value, currency, and quantity.
+- Automatically save strategies locally using SQLite.
+
+### Performance Analytics
+- Win rate and loss rate.
+- Profit factor and expectancy.
+- Average and largest winning and losing trades.
+- Net profit and total P&L.
+- Maximum drawdown and drawdown percentage.
+- Equity curve and drawdown analysis.
+
+### Trade History
+- Organize trades by trading date.
+- View daily trade counts, wins, losses, and net P&L.
+- Add individual trades with configurable reward and risk.
+- Filter historical data by year.
+- Inspect individual trades within each trading day.
+
+### Prop Firm Simulator
+- Configure custom prop firm challenge parameters.
+- Set starting balance, profit target, and maximum drawdown.
+- Configure static, end-of-day trailing, and intraday trailing drawdown rules.
+- Set daily loss limits and trading day requirements.
+- Run Monte Carlo simulations using historical trading performance.
+- Analyze pass rates, failure rates, timeout rates, and average time to pass.
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Rust | Core application logic |
+| Dioxus | Desktop UI framework |
+| Tailwind CSS | Styling |
+| SQLite | Local data persistence |
+| rusqlite | SQLite integration |
+| Serde / Serde JSON | Data serialization |
+| Chrono | Date and time handling |
+| Rand | Monte Carlo simulation |
+
+## Getting Started
+
+### Requirements
+
+- Rust and Cargo
+- A supported desktop development environment
+
+### Installation
+
+Clone the repository:
 
 ```bash
-npx @tailwindcss/cli -i ./input.css -o ./assets/tailwind.css --watch
+git clone <repository-url>
+cd backtester-rs
 ```
 
-### Serving Your App
-
-Run the following command in the root of your project to start developing with the default platform:
+Run the application:
 
 ```bash
-dx serve
+cargo run
 ```
 
-To run for a different platform, use the `--platform platform` flag. E.g.
+For a release build:
+
 ```bash
-dx serve --platform desktop
+cargo build --release
 ```
 
+## Data Storage
 
+Strategies are stored locally in an SQLite database.
+
+On Windows, the database is located at:
+
+```text
+%APPDATA%\BacktesterRS\backtester.db
+```
+
+The database stores complete strategy information, including trade history and instrument settings. Data is loaded automatically when the application starts and saved as strategies are created or modified.
+
+## Project Structure
+
+```text
+backtester-rs/
+├── assets/
+│   └── tailwind.css
+├── src/
+│   ├── components/
+│   │   ├── dashboard/
+│   │   ├── prop_firm/
+│   │   └── ...
+│   ├── models/
+│   ├── services/
+│   │   ├── analytics.rs
+│   │   ├── csv_import.rs
+│   │   ├── prop_firm_simulation.rs
+│   │   └── storage.rs
+│   └── main.rs
+├── screenshots/
+│   ├── strategy.png
+│   ├── data.png
+│   └── prop-firm.png
+├── Cargo.toml
+└── README.md
+```
+
+## Notes
+
+- All strategy data is stored locally.
+- Monte Carlo results are based on historical trading data and configurable challenge parameters.
+- Prop firm simulation results are estimates, not guarantees of future performance.
+- Challenge rules should be configured to match the specific firm's requirements.
