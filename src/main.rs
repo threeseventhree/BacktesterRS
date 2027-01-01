@@ -17,6 +17,7 @@ mod services;
 
 use crate::services::analytics::analyze_strategy;
 use crate::services::csv_import::CsvImportDraft;
+use crate::services::storage;
 
 fn main() { dioxus::launch(App); }
 
@@ -30,7 +31,15 @@ pub fn App() -> Element {
 
 #[component]
 pub fn Main() -> Element {
-    let mut strategies = use_signal(Vec::<Strategy>::new);
+    let mut strategies = use_signal(|| {
+        match storage::load_strategies() {
+            Ok(strategies) => strategies,
+            Err(error) => {
+                eprintln!("Failed to load strategies: {error}");
+                Vec::new()
+            }
+        }
+    });
     let mut selected_id = use_signal(|| None::<Uuid>);
     let current_strategy = {
         let id = selected_id();
@@ -80,8 +89,12 @@ pub fn Main() -> Element {
 
                     let id = strategy.id;
 
-                    strategies.write().push(strategy);
+                    strategies.write().push(strategy.clone());
                     selected_id.set(Some(id));
+
+                    if let Err(error) = storage::save_strategy(&strategy) {
+                        eprintln!("Failed to save imported strategy: {error}");
+                    }
                 },
                 on_create: move |draft: StrategyDraft| {
                     let strategy = Strategy {
@@ -94,8 +107,13 @@ pub fn Main() -> Element {
                     };
                 
                     let id = strategy.id;
-                    strategies.write().push(strategy);
+
+                    strategies.write().push(strategy.clone());
                     selected_id.set(Some(id));
+
+                    if let Err(error) = storage::save_strategy(&strategy) {
+                        eprintln!("Failed to save new strategy: {error}");
+                    }
                 },
             }
 
@@ -108,11 +126,23 @@ pub fn Main() -> Element {
                         return;
                     };
                 
-                    if let Some(strategy) = strategies.write()
-                        .iter_mut()
-                        .find(|strategy| strategy.id == id)
-                    {
-                        strategy.table = updated_table;
+                    let updated_strategy = {
+                        let mut list = strategies.write();
+                    
+                        if let Some(strategy) = list.iter_mut()
+                            .find(|strategy| strategy.id == id)
+                        {
+                            strategy.table = updated_table;
+                            Some(strategy.clone())
+                        } else {
+                            None
+                        }
+                    };
+                
+                    if let Some(strategy) = updated_strategy {
+                        if let Err(error) = storage::save_strategy(&strategy) {
+                            eprintln!("Failed to save updated strategy: {error}");
+                        }
                     }
                 },
             }
